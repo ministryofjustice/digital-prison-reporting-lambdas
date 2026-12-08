@@ -14,16 +14,16 @@ import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 
 public class ExternalTableQueryExecutor {
-    private static final String DROP_STATEMENT = "DROP TABLE IF EXISTS reports.%s;";
+    private static final String DROP_STATEMENT = "DROP TABLE IF EXISTS %s.%s;";
     private static final String GET_EXPIRED_TABLES_STATEMENT =
             "SELECT tablename " +
                     "FROM SVV_EXTERNAL_TABLES " +
-                    "WHERE schemaname = 'reports' " +
+                    "WHERE schemaname = '%s' " +
                     "AND json_extract_path_text(parameters, 'transient_lastDdlTime', TRUE)::bigint < (EXTRACT(EPOCH FROM GETDATE()) - %d)";
     private static final String GET_INVALID_TABLES_STATEMENT =
             "SELECT tablename, location " +
                     "FROM SVV_EXTERNAL_TABLES " +
-                    "WHERE schemaname = 'reports' " +
+                    "WHERE schemaname = '%s' " +
                     "AND json_extract_path_text(parameters, 'transient_lastDdlTime', TRUE) IS NULL";
 
     private static final int BATCH_SIZE = 500;
@@ -32,18 +32,20 @@ public class ExternalTableQueryExecutor {
     private final RedshiftDataClient dataClient;
     private final String clusterId;
     private final String databaseName;
+    private final String databaseSchema;
     private final String secretArn;
 
-    public ExternalTableQueryExecutor(RedshiftDataClient dataClient, String clusterId, String databaseName, String secretArn) {
+    public ExternalTableQueryExecutor(RedshiftDataClient dataClient, String clusterId, String databaseName, String databaseSchema, String secretArn) {
         this.dataClient = dataClient;
         this.clusterId = clusterId;
         this.databaseName = databaseName;
+        this.databaseSchema = databaseSchema;
         this.secretArn = secretArn;
     }
 
     public List<ExecuteStatementResponse> removeExternalTables(List<String> tableNames, LambdaLogger logger) {
         List<String> dropStatements =  tableNames.stream()
-                .map(tableName -> format(DROP_STATEMENT, tableName))
+                .map(tableName -> format(DROP_STATEMENT, this.databaseSchema, tableName))
                 .collect(toList());
 
         return startQueries(logger, dropStatements);
@@ -112,11 +114,11 @@ public class ExternalTableQueryExecutor {
     }
 
     public ExecuteStatementResponse startExpiredTablesQuery(int expirySeconds) {
-        return startQuery(format(GET_EXPIRED_TABLES_STATEMENT, expirySeconds));
+        return startQuery(format(GET_EXPIRED_TABLES_STATEMENT, this.databaseSchema, expirySeconds));
     }
 
     public ExecuteStatementResponse startInvalidTablesQuery() {
-        return startQuery(GET_INVALID_TABLES_STATEMENT);
+        return startQuery(format(GET_INVALID_TABLES_STATEMENT, this.databaseSchema));
     }
 
     private List<ExecuteStatementResponse> startQueries(LambdaLogger logger, List<String> statements) {

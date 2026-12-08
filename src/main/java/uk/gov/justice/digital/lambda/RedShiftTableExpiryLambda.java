@@ -21,6 +21,7 @@ public class RedShiftTableExpiryLambda implements RequestHandler<Map<String, Obj
     private static final String DB_NAME_VAR_NAME = "DB_NAME";
     private static final String CREDENTIAL_SECRET_ARN_VAR_NAME = "CREDENTIAL_SECRET_ARN";
     private static final String EXPIRY_SECONDS_VAR_NAME = "EXPIRY_SECONDS";
+    private static final String DB_SCHEMA = "DB_SCHEMA";
 
     private final RedShiftTableExpiryService service;
 
@@ -28,6 +29,7 @@ public class RedShiftTableExpiryLambda implements RequestHandler<Map<String, Obj
     public RedShiftTableExpiryLambda() {
         var clusterId = System.getenv(CLUSTER_ID_VAR_NAME);
         var databaseName = System.getenv(DB_NAME_VAR_NAME);
+        var databaseSchema = System.getenv(DB_SCHEMA);
         var secretArn = System.getenv(CREDENTIAL_SECRET_ARN_VAR_NAME);
         var expirySeconds =  Integer.parseInt(System.getenv(EXPIRY_SECONDS_VAR_NAME));
 
@@ -38,6 +40,7 @@ public class RedShiftTableExpiryLambda implements RequestHandler<Map<String, Obj
                 dataClient,
                 clusterId,
                 databaseName,
+                databaseSchema,
                 secretArn
         );
 
