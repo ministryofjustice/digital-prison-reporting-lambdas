@@ -20,6 +20,7 @@ class ExternalTableQueryExecutorTest {
 
     private static final String CLUSTER_ID = "CLUSTER_ID";
     private static final String DB_NAME = "DB_NAME";
+    private static final String DB_SCHEMA = "DB_SCHEMA";
     private static final String SECRET_ARN = "SECRET_ARN";
 
     @Mock
@@ -31,7 +32,7 @@ class ExternalTableQueryExecutorTest {
 
     @BeforeEach
     void setUp() {
-        target = new ExternalTableQueryExecutor(dataClient, CLUSTER_ID, DB_NAME, SECRET_ARN);
+        target = new ExternalTableQueryExecutor(dataClient, CLUSTER_ID, DB_NAME, DB_SCHEMA, SECRET_ARN);
     }
 
     @Test

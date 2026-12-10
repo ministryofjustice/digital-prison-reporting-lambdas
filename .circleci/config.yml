@@ -7,12 +7,12 @@ orbs:
 workflows:
   checkout-build-publish:
     jobs:
-      - reporting/gradle_owasp_check:
-          notify_slack: false
-          context:
-            - hmpps-reporting-common
-            - hmpps-reporting-orb
-          cache_key: "dpr-lambdas-build-cache-v2"
+#      - reporting/gradle_owasp_check:
+#          notify_slack: false
+#          context:
+#            - hmpps-reporting-common
+#            - hmpps-reporting-orb
+#          cache_key: "dpr-lambdas-build-cache-v2"
       - reporting/gradle_build_publish:
           tag: "11.0"
           app: digital-prison-reporting-lambdas
@@ -37,19 +37,20 @@ workflows:
             - hmpps-reporting-orb
           cache_key: "dpr-lambdas-build-cache-v2"
 
-  owasp-security:
-    triggers:
-      - schedule:
-          cron: "30 6 * * *" ## Runs everyday at 7.30 AM UK TIME
-          filters:
-            branches:
-              only:
-                - main
-    jobs:
-      - reporting/gradle_owasp_check:
-          notify_slack: true
-          channel: dpr_cicd_alerts
-          context:
-            - hmpps-reporting-common
-            - hmpps-reporting-orb
-          cache_key: "dpr-lambdas-owasp-build-cache-v1"
+# Commenting out temporarily until GHA migration converts this
+#  owasp-security:
+#    triggers:
+#      - schedule:
+#          cron: "30 6 * * *" ## Runs everyday at 7.30 AM UK TIME
+#          filters:
+#            branches:
+#              only:
+#                - main
+#    jobs:
+#      - reporting/gradle_owasp_check:
+#          notify_slack: true
+#          channel: dpr_cicd_alerts
+#          context:
+#            - hmpps-reporting-common
+#            - hmpps-reporting-orb
+#          cache_key: "dpr-lambdas-owasp-build-cache-v1"
